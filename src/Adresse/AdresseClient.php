@@ -26,7 +26,7 @@ final class AdresseClient implements AdresseApi
     {
         GeoCodes::coordinates($latitude, $longitude);
 
-        $data = $this->http->getJson('reverse', ['lat' => $latitude, 'lon' => $longitude, 'limit' => 1]);
+        $data = $this->http->getJson('reverse', ['lat' => $latitude, 'lon' => $longitude, 'limit' => 1], cache: false);
         $first = Payload::maps($data['features'] ?? null)[0] ?? null;
 
         return $first === null ? null : Adresse::fromFeature($first);
@@ -38,8 +38,8 @@ final class AdresseClient implements AdresseApi
         GeoCodes::text($query);
         GeoCodes::limit($limit);
 
-        $data = $this->http->getJson('search', ['q' => $query, 'limit' => $limit, 'autocomplete' => (int) $autocomplete]);
+        $data = $this->http->getJson('search', ['q' => $query, 'limit' => $limit, 'autocomplete' => (int) $autocomplete], cache: ! $autocomplete);
 
-        return array_map(Adresse::fromFeature(...), Payload::maps($data['features'] ?? null));
+        return Payload::list(Adresse::fromFeature(...), $data['features'] ?? null);
     }
 }

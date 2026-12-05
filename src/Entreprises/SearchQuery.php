@@ -33,7 +33,7 @@ final readonly class SearchQuery
     public function toParams(): array
     {
         return array_filter([
-            'q' => $this->q,
+            'q' => trim($this->q),
             'page' => $this->page,
             'per_page' => $this->perPage,
             'code_postal' => $this->codePostal,

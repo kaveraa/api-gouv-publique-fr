@@ -33,7 +33,7 @@ final readonly class SearchResult implements Countable, IteratorAggregate
     public static function fromArray(array $data): self
     {
         return new self(
-            results: array_map(Entreprise::fromArray(...), Payload::maps($data['results'] ?? null)),
+            results: Payload::list(Entreprise::fromArray(...), $data['results'] ?? null),
             total: Payload::int($data['total_results'] ?? null),
             page: Payload::int($data['page'] ?? null, 1),
             perPage: Payload::int($data['per_page'] ?? null, 10),

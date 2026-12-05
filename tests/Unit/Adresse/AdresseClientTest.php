@@ -102,8 +102,17 @@ it('keeps the same error messages as before', function () {
         ->and(fn () => $client->geocoderInverse(91.0, 0.0))->toThrow(InvalidArgumentException::class, 'The coordinates are out of range.');
 });
 
-it('raises InvalidResponseException for a feature without a point', function () {
+it('skips a feature without a point and keeps the others', function () {
+    $good = '{"type":"Feature","geometry":{"type":"Point","coordinates":[2.29,49.89]},"properties":{"label":"ok"}}';
+    $broken = '{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"label":"x"}},'.$good.']}';
+
+    $adresses = adresseClient(new FakeTransport(FakeTransport::json($broken)))->rechercher('x');
+
+    expect($adresses)->toHaveCount(1)->and($adresses[0]->label)->toBe('ok');
+});
+
+it('raises InvalidResponseException for a reverse geocoding feature without a point', function () {
     $broken = '{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"label":"x"}}]}';
 
-    adresseClient(new FakeTransport(FakeTransport::json($broken)))->rechercher('x');
+    adresseClient(new FakeTransport(FakeTransport::json($broken)))->geocoderInverse(49.89, 2.29);
 })->throws(InvalidResponseException::class);

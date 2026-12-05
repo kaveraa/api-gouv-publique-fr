@@ -6,6 +6,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 ## [Unreleased]
 
+### Fixed
+
+- **FR** Une panne du magasin de cache ne fait plus échouer les appels : la requête part vers l'API comme sans cache.
+  **EN** A failing cache store no longer breaks calls: the request goes to the API as if there were no cache.
+- **FR** Une réponse sans résultat n'est plus mise en cache, donc une entreprise créée à l'instant est trouvée tout de suite.
+  **EN** An answer without results is no longer cached, so a company created a moment ago is found at once.
+- **FR** L'autocomplétion d'adresse et le géocodage inverse ne sont plus mis en cache, pour ne pas remplir le magasin.
+  **EN** Address autocomplete and reverse geocoding are no longer cached, so they do not fill the store.
+- **FR** Dans une liste, un élément invalide (sans siren, siret, code ou coordonnées) est ignoré au lieu de faire échouer toute la liste.
+  **EN** In a list, an invalid item (no siren, siret, code or coordinates) is skipped instead of failing the whole list.
+- **FR** Le transport Laravel respecte `Retry-After` sur un 429, jusqu'à 2 secondes.
+  **EN** The Laravel transport follows `Retry-After` on a 429, up to 2 seconds.
+- **FR** Le texte de recherche d'entreprise est envoyé sans espaces autour, ce qui évite deux entrées de cache pour la même recherche.
+  **EN** The company search text is sent without surrounding spaces, so the same search shares one cache entry.
+
+### Added
+
+- **FR** `Requester::getJson()` accepte `cache: false` pour ne pas mettre une réponse en cache.
+  **EN** `Requester::getJson()` takes `cache: false` to keep an answer out of the cache.
+
+### Maintenance
+
+- **FR** `ext-json` retiré des dépendances : il fait toujours partie de PHP 8.3.
+  **EN** `ext-json` removed from the requirements: it is always part of PHP 8.3.
+
 ## [1.1.0] - 2026-10-08
 
 ### Added

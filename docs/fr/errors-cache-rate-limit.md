@@ -49,7 +49,7 @@ try {
 Le transport Laravel réessaie tout seul, et seulement pour HTTP 429. Les autres erreurs ne sont pas réessayées. Deux clés de config le règlent :
 
 - `attempts` : nombre total d'essais (3 par défaut).
-- `retry_delay_ms` : pause entre les essais (300 par défaut).
+- `retry_delay_ms` : pause entre les essais (300 par défaut). Quand l'API envoie `Retry-After`, le transport attend cette durée à la place, jusqu'à 2 secondes.
 
 Si le dernier essai donne encore 429, `RateLimitException` est lancée.
 
@@ -68,6 +68,8 @@ Le cache économise des appels et accélère votre code. Il est désactivé par 
 - Seules les réponses réussies sont mises en cache. Les erreurs ne sont jamais stockées.
 - La clé est construite avec l'URL et les paramètres. L'ordre des paramètres n'a pas d'importance.
 - La durée de cache est réglée par API : 3600 secondes pour les entreprises, 86400 secondes pour les adresses et 86400 secondes pour l'API Geo (défauts Laravel).
-- Un résultat de recherche vide est mis en cache comme toute réponse réussie. Une entreprise créée récemment continue de renvoyer "introuvable" jusqu'à la fin de `cache_ttl`. Gardez `cache_ttl` court si vous cherchez de nouvelles entreprises, ou laissez le cache désactivé (par défaut).
+- Une réponse sans résultat n'est pas mise en cache, donc une entreprise créée à l'instant est trouvée tout de suite.
+- L'autocomplétion d'adresse et le géocodage inverse ne sont pas mis en cache : le même texte ou le même point revient rarement.
+- Si le magasin de cache tombe en panne (Redis arrêté, disque plein), l'appel part vers l'API comme s'il n'y avait pas de cache.
 
 Dans Laravel, mettez `cache.enabled` à `true`. Voir [Laravel](laravel.md). Dans Symfony, le cache se règle avec `api_gouv.cache`. Voir [Symfony](symfony.md). En PHP simple, donnez un `ResponseCache` à `Requester`. Voir [PHP simple](plain-php.md).

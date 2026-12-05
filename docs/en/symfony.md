@@ -182,7 +182,7 @@ The three constraints accept an empty value (`null` or `''`). Add `NotBlank` if 
 
 ### EntrepriseExiste is opt-in
 
-`EntrepriseExiste` makes an HTTP call for each validation. Your form then depends on an outside service. So it is never added for you. Use it only where you accept this.
+`EntrepriseExiste` makes an HTTP call for each validation. Your form then depends on an outside service. So it is never added for you. Use it only where you accept this. The company API allows about 7 calls per second: turn the cache on, or a form with many SIREN numbers can hit the limit.
 
 ```php
 use Kaveraa\ApiGouv\Symfony\Validator\EntrepriseExiste;
