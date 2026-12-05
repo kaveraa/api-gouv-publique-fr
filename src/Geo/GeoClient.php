@@ -46,7 +46,7 @@ final class GeoClient implements GeoApi
 
     public function departements(): array
     {
-        return array_map(Departement::fromArray(...), Payload::maps($this->http->getJson('departements')));
+        return Payload::list(Departement::fromArray(...), $this->http->getJson('departements'));
     }
 
     public function departement(string $code): Departement
@@ -65,7 +65,7 @@ final class GeoClient implements GeoApi
 
     public function regions(): array
     {
-        return array_map(Region::fromArray(...), Payload::maps($this->http->getJson('regions')));
+        return Payload::list(Region::fromArray(...), $this->http->getJson('regions'));
     }
 
     public function region(string $code): Region
@@ -79,7 +79,7 @@ final class GeoClient implements GeoApi
     {
         $code = GeoCodes::region($code);
 
-        return array_map(Departement::fromArray(...), Payload::maps($this->http->getJson('regions/'.$code.'/departements')));
+        return Payload::list(Departement::fromArray(...), $this->http->getJson('regions/'.$code.'/departements'));
     }
 
     public function epci(string $code): Epci
@@ -94,7 +94,7 @@ final class GeoClient implements GeoApi
         // The EPCI list answers [] for an unknown code; the detail call gives the 404 the rule promises.
         $code = $this->departement($code)->code;
 
-        return array_map(Epci::fromArray(...), Payload::maps($this->http->getJson('epcis', ['codeDepartement' => $code])));
+        return Payload::list(Epci::fromArray(...), $this->http->getJson('epcis', ['codeDepartement' => $code]));
     }
 
     /**
@@ -105,6 +105,6 @@ final class GeoClient implements GeoApi
     {
         $query['fields'] = self::COMMUNE_FIELDS;
 
-        return array_map(Commune::fromArray(...), Payload::maps($this->http->getJson($path, $query)));
+        return Payload::list(Commune::fromArray(...), $this->http->getJson($path, $query));
     }
 }

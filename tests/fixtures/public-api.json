@@ -1749,6 +1749,14 @@
                         "default": "array (\n)",
                         "variadic": false,
                         "byReference": false
+                    },
+                    {
+                        "name": "cache",
+                        "type": "bool",
+                        "nullable": false,
+                        "default": "true",
+                        "variadic": false,
+                        "byReference": false
                     }
                 ]
             }

@@ -14,7 +14,6 @@
     "keywords": ["api-gouv", "siren", "siret", "adresse", "ban", "geo", "commune", "laravel", "symfony", "bundle", "france", "open-data"],
     "require": {
         "php": "^8.3",
-        "ext-json": "*",
         "psr/http-client": "^1.0",
         "psr/http-factory": "^1.0",
         "psr/simple-cache": "^2.0 || ^3.0"

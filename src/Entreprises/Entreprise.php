@@ -54,8 +54,8 @@ final readonly class Entreprise
             nombreEtablissements: Payload::intOrNull($data['nombre_etablissements'] ?? null),
             nombreEtablissementsOuverts: Payload::intOrNull($data['nombre_etablissements_ouverts'] ?? null),
             siege: isset($siege['siret']) ? Etablissement::fromArray($siege) : null,
-            dirigeants: array_map(Dirigeant::fromArray(...), Payload::maps($data['dirigeants'] ?? null)),
-            etablissementsCorrespondants: array_map(Etablissement::fromArray(...), Payload::maps($data['matching_etablissements'] ?? null)),
+            dirigeants: Payload::list(Dirigeant::fromArray(...), $data['dirigeants'] ?? null),
+            etablissementsCorrespondants: Payload::list(Etablissement::fromArray(...), $data['matching_etablissements'] ?? null),
         );
     }
 }

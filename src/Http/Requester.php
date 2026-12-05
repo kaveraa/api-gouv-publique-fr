@@ -22,14 +22,15 @@ final class Requester
 
     /**
      * @param  array<string, scalar|null>  $query
+     * @param  bool  $cache  false for answers that are rarely asked twice, so they do not fill the cache.
      * @return array<mixed>
      */
-    public function getJson(string $path, array $query = []): array
+    public function getJson(string $path, array $query = [], bool $cache = true): array
     {
         $url = rtrim($this->baseUrl, '/').'/'.ltrim($path, '/');
         $fetch = fn (): array => $this->decode($this->transport->get($url, $query));
 
-        if ($this->cache === null) {
+        if ($this->cache === null || ! $cache) {
             return $fetch();
         }
 

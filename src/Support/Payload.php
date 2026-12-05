@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kaveraa\ApiGouv\Support;
 
+use Kaveraa\ApiGouv\Exceptions\InvalidResponseException;
+
 /** @internal Reads loosely typed decoded JSON (or config) values into precise types. */
 final class Payload
 {
@@ -63,6 +65,28 @@ final class Payload
         }
 
         return $maps;
+    }
+
+    /**
+     * Builds each object of a list. An item the builder rejects is skipped, so one bad record
+     * does not hide the others.
+     *
+     * @template T
+     *
+     * @param  callable(array<string, mixed>): T  $build
+     * @return list<T>
+     */
+    public static function list(callable $build, mixed $value): array
+    {
+        $items = [];
+        foreach (self::maps($value) as $map) {
+            try {
+                $items[] = $build($map);
+            } catch (InvalidResponseException) {
+            }
+        }
+
+        return $items;
     }
 
     /** @return list<string> Items that are not scalar are skipped. */

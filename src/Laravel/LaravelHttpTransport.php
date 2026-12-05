@@ -30,7 +30,7 @@ final class LaravelHttpTransport implements Transport
                 ->timeout($this->timeout)
                 ->retry(
                     $this->attempts,
-                    $this->retryDelayMs,
+                    fn (int $attempt, mixed $exception): int => $this->delayMs($exception),
                     static fn ($exception) => $exception instanceof RequestException && $exception->response->status() === 429,
                     throw: false,
                 )
@@ -45,5 +45,13 @@ final class LaravelHttpTransport implements Transport
         }
 
         return new Response($response->status(), $response->body(), $headers);
+    }
+
+    private function delayMs(mixed $exception): int
+    {
+        $after = $exception instanceof RequestException ? $exception->response->header('Retry-After') : '';
+
+        // Waiting longer than 2 seconds would hold the PHP worker too long.
+        return ctype_digit($after) ? min((int) $after * 1000, 2000) : $this->retryDelayMs;
     }
 }

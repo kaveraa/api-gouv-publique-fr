@@ -106,3 +106,14 @@ it('never caches a failed response', function () {
 
     expect($requester->getJson('x'))->toBe(['ok' => true]);
 });
+
+it('skips the cache when asked', function () {
+    $transport = new FakeTransport(FakeTransport::json('{"a":1}'), FakeTransport::json('{"a":1}'));
+    $store = new ArrayCache;
+    $requester = requester($transport, new ResponseCache($store));
+
+    $requester->getJson('x', cache: false);
+    $requester->getJson('x', cache: false);
+
+    expect($transport->calls)->toHaveCount(2)->and($store->items)->toBe([]);
+});

@@ -7,6 +7,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use Kaveraa\ApiGouv\Exceptions\ApiException;
 use Kaveraa\ApiGouv\Laravel\LaravelHttpTransport;
 
@@ -34,6 +35,7 @@ it('retries after a 429 and returns the next answer', function () {
 });
 
 it('returns the last 429 when the attempts run out', function () {
+    Sleep::fake();
     Http::fake(['*' => Http::response('{}', 429, ['Retry-After' => '1'])]);
 
     $response = (new LaravelHttpTransport(attempts: 2, retryDelayMs: 0))->get('https://example.test/x');
@@ -41,6 +43,19 @@ it('returns the last 429 when the attempts run out', function () {
     expect($response->status)->toBe(429)->and($response->header('Retry-After'))->toBe('1');
     Http::assertSentCount(2);
 });
+
+it('waits for Retry-After, up to 2 seconds', function (string $after, int $expectedMs) {
+    Sleep::fake();
+    Http::fake(['*' => Http::sequence()->push('{}', 429, ['Retry-After' => $after])->push('{}', 200)]);
+
+    (new LaravelHttpTransport(attempts: 2, retryDelayMs: 300))->get('https://example.test/x');
+
+    Sleep::assertSequence([Sleep::for($expectedMs)->milliseconds()]);
+})->with([
+    'short wait' => ['1', 1000],
+    'capped' => ['60', 2000],
+    'not a number' => ['soon', 300],
+]);
 
 it('does not retry other errors', function () {
     Http::fake(['*' => Http::response('{}', 500)]);

@@ -49,7 +49,7 @@ try {
 The Laravel transport retries by itself, and only for HTTP 429. Other errors are not retried. Two config keys control it:
 
 - `attempts`: total number of tries (default 3).
-- `retry_delay_ms`: pause between tries (default 300).
+- `retry_delay_ms`: pause between tries (default 300). When the API sends `Retry-After`, the transport waits that long instead, up to 2 seconds.
 
 If the last try is still a 429, `RateLimitException` is thrown.
 
@@ -68,6 +68,8 @@ The cache saves calls and speeds up your code. It is off by default.
 - Only successful answers are cached. Errors are never stored.
 - The key is built from the URL and the query. The order of the query parameters does not matter.
 - The cache time is set per API: 3600 seconds for companies, 86400 seconds for addresses and 86400 seconds for the Geo API (Laravel defaults).
-- An empty search result is cached like any successful answer. A company created recently keeps returning "not found" until `cache_ttl` expires. Keep `cache_ttl` short if you look up new companies, or leave the cache off (default).
+- An answer without results is not cached, so a company created a moment ago is found at once.
+- Address autocomplete and reverse geocoding are not cached: the same text or point rarely comes twice.
+- If the cache store fails (Redis down, disk full), the call goes to the API as if there were no cache.
 
 In Laravel, set `cache.enabled` to `true`. See [Laravel](laravel.md). In Symfony, the cache is configured through `api_gouv.cache`. See [Symfony](symfony.md). In plain PHP, pass a `ResponseCache` to `Requester`. See [Plain PHP](plain-php.md).

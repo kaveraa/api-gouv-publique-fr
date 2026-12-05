@@ -182,7 +182,7 @@ Les trois contraintes acceptent une valeur vide (`null` ou `''`). Ajoutez `NotBl
 
 ### EntrepriseExiste est optionnelle
 
-`EntrepriseExiste` fait un appel HTTP à chaque validation. Votre formulaire dépend alors d'un service extérieur. Elle n'est donc jamais ajoutée pour vous. Utilisez-la seulement là où vous acceptez cela.
+`EntrepriseExiste` fait un appel HTTP à chaque validation. Votre formulaire dépend alors d'un service extérieur. Elle n'est donc jamais ajoutée pour vous. Utilisez-la seulement là où vous acceptez cela. L'API des entreprises accepte environ 7 appels par seconde : activez le cache, sinon un formulaire avec beaucoup de SIREN peut atteindre la limite.
 
 ```php
 use Kaveraa\ApiGouv\Symfony\Validator\EntrepriseExiste;

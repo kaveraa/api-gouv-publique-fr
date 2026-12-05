@@ -11,13 +11,19 @@ final class ArrayCache implements CacheInterface
     /** @var array<string, mixed> */
     public array $items = [];
 
+    /** Simulates a store that is down. */
+    public bool $broken = false;
+
     public function get(string $key, mixed $default = null): mixed
     {
+        $this->broken && throw new \RuntimeException('Cache store down.');
+
         return $this->items[$key] ?? $default;
     }
 
     public function set(string $key, mixed $value, \DateInterval|int|null $ttl = null): bool
     {
+        $this->broken && throw new \RuntimeException('Cache store down.');
         $this->items[$key] = $value;
 
         return true;

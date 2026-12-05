@@ -16,6 +16,10 @@ it('builds api parameters and skips empty filters', function () {
     ]);
 });
 
+it('sends the search text without surrounding spaces', function () {
+    expect((new SearchQuery(' octo '))->toParams()['q'])->toBe('octo');
+});
+
 it('rejects a page size outside 1..25 and a page below 1', function (int $page, int $perPage) {
     new SearchQuery('octo', page: $page, perPage: $perPage);
 })->with([[1, 0], [1, 26], [0, 10]])->throws(InvalidArgumentException::class);
